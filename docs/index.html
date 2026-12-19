@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banknote Lab · Rohit Chauhan</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#123a34;font:17px/1.5 system-ui}main{max-width:920px;margin:auto;padding:5vw 22px}header,nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #bbc9c0;padding-bottom:16px}a{color:inherit}h1{font:normal clamp(40px,7vw,76px)/1 Georgia;margin:46px 0 16px;letter-spacing:-2px}article{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;margin:32px 0}section,aside{padding:28px;border-radius:20px;background:white}aside{background:#103f37;color:white;display:flex;flex-direction:column;justify-content:center}label{display:flex;justify-content:space-between;align-items:center;margin:12px 0}input,button{font:inherit;border:1px solid #bfcfc6;border-radius:9px;padding:9px;background:white;color:inherit}input{width:46%}button{cursor:pointer;background:#e1f3da;font-size:15px}output{font:52px Georgia;margin:14px 0}meter{width:100%;height:24px}small{display:block;margin-top:12px}p{max-width:680px} @media(max-width:680px){article{grid-template-columns:1fr}section,aside{padding:20px}}
+</style>
+<main><header><b>Rohit Chauhan / ML experiments</b><a href="https://github.com/RohitChauhan18/machine-learning-projects/tree/main/docs">View source ↗</a></header>
+<h1>Banknote lab</h1><p>How does a model classify a banknote image? Choose a sample or edit its four numerical features to see the prediction change.</p>
+<article><section><nav><button id="a">Load sample A</button><button id="b">Load sample B</button></nav>
+<label>Wavelet variance<input type="number" step="any" required></label>
+<label>Skewness<input type="number" step="any" required></label>
+<label>Kurtosis<input type="number" step="any" required></label>
+<label>Image entropy<input type="number" step="any" required></label></section>
+<aside aria-live="polite">Logistic regression<output></output><meter min="0" max="1" aria-label="Class 1 score"></meter><small id="score"></small></aside></article>
+<b>How it performed</b><p id="result"></p><small>Educational dataset labels only. This demo cannot authenticate currency. All calculations run in your browser.</small></main>
+<script src="model.js"></script><script>
+const fields=[...document.querySelectorAll('input')],out=document.querySelector('output'),bar=document.querySelector('meter'),score=document.querySelector('#score');
+function update(){
+const z=fields.reduce((s,f,i)=>s+f.valueAsNumber*model.weights[i],model.bias);
+if(!Number.isFinite(z)){out.textContent='Incomplete';bar.hidden=true;score.textContent='Enter four finite numbers.';return}
+const p=1/(1+Math.exp(-z));out.textContent=z>=0?'Class 1':'Class 0';bar.hidden=false;bar.value=p;score.textContent='Class 1 score · '+(100*p).toFixed(2)+'%'}
+function load(i){fields.forEach((f,j)=>f.value=model.samples[i][j]);update()}
+document.querySelector('#a').onclick=()=>load(0);document.querySelector('#b').onclick=()=>load(1);fields.forEach(f=>f.oninput=update);load(0);
+document.querySelector('#result').textContent=model.right+' of '+model.total+' held-out rows classified correctly on one seeded split. Training used '+model.trained+' other rows after duplicate removal. Performance on other datasets may differ.';
+</script></html>
