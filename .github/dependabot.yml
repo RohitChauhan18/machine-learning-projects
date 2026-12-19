@@ -1,0 +1,6 @@
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/English_To_Japanese_Dictionary/mt-assignment-final-master"
+    schedule:
+      interval: "weekly"
